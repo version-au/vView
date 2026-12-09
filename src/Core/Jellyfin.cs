@@ -31,6 +31,8 @@ namespace vView.Core
         public long IntroStart = -1, IntroEnd = -1, OutroStart = -1;
         /// <summary>Skip intro was used (or the intro is over); Up next was cancelled; the next one was asked for.</summary>
         public bool IntroDone, UpNextCancelled, NextAsked;
+        /// <summary>The server's trickplay pictures for the seek bar (the bridge's "trickplay"); null = none.</summary>
+        public Trickplay Trickplay;
     }
 
     /// <summary>The Jellyfin server's address, and the script vView puts in its page (Ui/jellyfin-bridge.js).</summary>

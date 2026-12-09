@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.34
+
+- Point at the seek bar under a video to see a picture of that moment and its time. Video files get theirs from the video itself, read in the background while it plays (Options > Video). Jellyfin videos use the server's trickplay pictures (Options > Jellyfin).
+
 ## 0.1.33 · release
 
 - Signed with the developer's code-signing certificate: Windows shows who made the app and its installer instead of "Unknown publisher".

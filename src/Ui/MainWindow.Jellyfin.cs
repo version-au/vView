@@ -296,6 +296,22 @@ namespace vView.Ui
                                   ", " + (it.Jellyfin.OutroStart > 0 ? "credits from " + Format.Time(it.Jellyfin.OutroStart) : "no credits time"));
                     }
                     break;
+                case "trickplay":   // the server's pictures for the seek bar
+                    if (playing && it.Jellyfin.ItemId.Length > 0 && Str(m, "itemId") == it.Jellyfin.ItemId)
+                    {
+                        var tp = new Trickplay
+                        {
+                            ItemId = it.Jellyfin.ItemId, Base = Str(m, "base") ?? "", SourceId = Str(m, "source") ?? "", Token = Str(m, "token") ?? "",
+                            Width = (int)Num(m, "width", 0), Height = (int)Num(m, "height", 0),
+                            TileWidth = (int)Num(m, "tileWidth", 0), TileHeight = (int)Num(m, "tileHeight", 0),
+                            Count = (int)Num(m, "count", 0), IntervalMs = (long)Num(m, "interval", 0)
+                        };
+                        if (!tp.Valid(_webServer)) { Log.Write("Jellyfin: the trickplay details didn't make sense - no pictures on the seek bar"); break; }
+                        it.Jellyfin.Trickplay = tp;
+                        Log.Write("Jellyfin: trickplay, " + tp.Count + " pictures " + tp.Width + "x" + tp.Height + " every " + tp.IntervalMs / 1000.0 + " s");
+                        if (_settings.JellyfinTrickplay) tp.Prefetch();
+                    }
+                    break;
                 case "stop":   // the page stopped it (it's playing something else next, or it was stopped from another Jellyfin app)
                     if (it != null && it.Jellyfin != null && !it.Jellyfin.Done)
                     {

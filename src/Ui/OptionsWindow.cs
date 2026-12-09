@@ -114,6 +114,11 @@ namespace vView.Ui
             c = Card(video, "Playing");
             Switch(c, "Start playing straight away", "Off: a video opens paused on its first frame", null, _s.AutoPlay, v => _s.AutoPlay = v);
             Switch(c, "Play again from the start", "When it ends - also the button in the bar under a video", null, _s.Loop, v => _s.Loop = v);
+            c = Card(video, "Seek bar");
+            Switch(c, "Show pictures on the seek bar", "Point at the bar under a video to see that moment - the time always shows",
+                   "vView reads a small picture every so often from the video while it plays, in the background - a few seconds' work for a " +
+                   "whole film. For video files; Jellyfin videos use the server's own pictures (Options > Jellyfin).",
+                   _s.SeekPreviews, v => _s.SeekPreviews = v);
             c = Card(video, "Network streams");
             Row(c, "Before a stream plays, hold", "More = smoother on a slow network, but further behind live", null, Segmented(
                 Opt("0.3 s", _s.NetworkCaching == 300, () => _s.NetworkCaching = 300),
@@ -194,6 +199,11 @@ namespace vView.Ui
                    null, _s.JellyfinAutoNext, v => _s.JellyfinAutoNext = v);
             Switch(c, "Skip intro button", "During an episode's intro, when the server knows where it is (Intro Skipper)",
                    null, _s.JellyfinSkipIntro, v => _s.JellyfinSkipIntro = v);
+            c = Card(jf, "Seek bar");
+            Switch(c, "Show trickplay pictures on the seek bar", "The server's own pictures of each moment, when it has made them for the video",
+                   "Jellyfin makes them when trickplay is on for a library (Dashboard > Libraries). vView only downloads them - nothing is " +
+                   "decoded on this PC. The time shows either way.",
+                   _s.JellyfinTrickplay, v => _s.JellyfinTrickplay = v);
             Note(jf,"Browse and sign in on Jellyfin's own page - each server keeps its own sign-in. Videos you play there play in vView with VLC - " +
                      "nearly any format, without the server converting them - and where you got to and what you've watched go back to Jellyfin. " +
                      "Music plays in the page's own player. With more than one server, Jellyfin in vView's menu lists them; Ctrl+J opens the last one.");

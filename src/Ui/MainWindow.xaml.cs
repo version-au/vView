@@ -145,6 +145,7 @@ namespace vView.Ui
             _classic?.ApplyLook(t, blur);
             _notice?.ApplyLook(t, blur);
             _jfPrompt?.ApplyLook(t, blur);
+            if (_seekPreview != null) Look.Dress(_seekPreview, t, blur, false);
             if (_windowIcons == null) _windowIcons = new WindowIcons(this);
             _windowIcons.Apply(t);
             try { AppMark.Source = AppIcon.Image(t, true); }

@@ -156,6 +156,24 @@
                 }
             } catch (e) { console.debug('[vView] up next: ' + e); }
             if (!api) return;
+            // the server's trickplay pictures (Jellyfin 10.9+, when it has made them) for vView's seek bar: the smallest size at least
+            // 200 px wide; vView fetches the sheets itself with the token in a header
+            try {
+                const full = await api.getItem(api.getCurrentUserId(), id);
+                const tp = full && full.Trickplay;
+                const wanted = (this._options && this._options.mediaSource && this._options.mediaSource.Id) || '';
+                const source = tp ? (tp[wanted] ? wanted : Object.keys(tp)[0]) : null;
+                const sizes = source ? tp[source] : null;
+                if (sizes && still()) {
+                    const widths = Object.keys(sizes).map(Number).filter(w => w > 0).sort((a, b) => a - b);
+                    const w = widths.find(x => x >= 200) || widths[widths.length - 1];
+                    const t = w ? sizes[w] : null;
+                    if (t) send({
+                        type: 'trickplay', itemId: id, base: api.getUrl('Videos/' + id + '/Trickplay/' + w), source: source, token: api.accessToken(),
+                        width: t.Width, height: t.Height, tileWidth: t.TileWidth, tileHeight: t.TileHeight, count: t.ThumbnailCount, interval: t.Interval
+                    });
+                }
+            } catch (e) { console.debug('[vView] trickplay: ' + e); }
             let intro = null, outro = null;
             try {
                 const r = await api.getJSON(api.getUrl('MediaSegments/' + id));

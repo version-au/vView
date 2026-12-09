@@ -1,5 +1,23 @@
 # Testing
 
+## 0.1.34: pictures on the seek bar
+1. Play a video file (a 1080p H.264 one, then a 4K 10-bit AV1 one from vEncode). Point at the seek bar: a card over the bar shows the
+   time there and a picture of that moment, following the mouse. It shows over the playing video, and stays inside the window at the bar's ends.
+2. Straight after opening, the pictures fill in within about 20 seconds (the first ones in a few). Before then the card shows the nearest
+   one there is, or an empty frame with the time. The video plays smoothly while they're read.
+3. Drag the knob along the bar: the card follows with the picture and the time; let go and the video jumps there. Drag off the bar and let
+   go: the card goes. Moving the mouse off the bar, switching to another window, or moving the window also hides it.
+4. 4K AV1: the pictures are the film's own, not coloured noise or the same picture over and over. HDR films' pictures look a bit dim (that's expected).
+5. Options > Video > Show pictures on the seek bar off: only the time shows. On again while a video plays: pictures come back.
+6. A network stream (Open network stream) with a length: the time only. A live stream: no card (the bar is greyed out).
+7. Jellyfin, a film or episode on a library with trickplay on: point at the bar - the server's pictures show (log: "Jellyfin: trickplay, N
+   pictures …"). The token never shows in vview.log. Options > Jellyfin > Show trickplay pictures off: the time only. A video without
+   trickplay pictures: the time only.
+8. Close vView while the pictures are still being read: it closes normally, no error in the log.
+9. Automatic: vView.Tests `SeekPreviewTests` (the reading order, picture numbers, trickplay only from the page's own server, sheets
+   fetched with the token in a header and cut up). Checked before commit: a test copy built all 240 pictures of both films on S:\Movies
+   (about 20 s each); with the 4K one, memory went back down once they were done.
+
 ## 0.1.33 - signed with the Certum certificate
 1. Before building: SimplySign Desktop connected (its tray icon > Connect, the code from the phone). `build.cmd` says "Signed: vView.exe",
    then Inno Setup signs the setup and its uninstaller. Not connected: a local build says "Building unsigned"; `build.cmd upload` stops.

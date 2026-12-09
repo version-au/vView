@@ -169,6 +169,17 @@ from it (namespace `vView`) - when one of those changes there, copy the change h
   no blink between songs). **Not for Jellyfin videos** - vShell's Jellyfin plugin (an IMediaHelper) shows those with the poster, and
   matches Windows' session by title. The same tick sets the taskbar button's progress (TaskbarProgress, TaskbarItemInfo on this
   window and the classic player - vShell's taskbar reads ITaskbarList), Jellyfin included. Test: scratchpad gsmtc.ps1 reads Windows' sessions.
+- **Seek bar pictures (0.1.34, `Core/SeekStrip.cs`, `Core/Trickplay.cs`, `MainWindow.SeekPreview.cs`, `SeekPreviewWindow.cs`)**: pointing at /
+  dragging the seek bar shows a card (an owned, no-activate, click-through window - VLC's would cover anything in ours) with the time
+  and a picture. Files: SeekStrip = a second, silent `MediaPlayer` on the same LibVLC, on its own thread (never the Vlc queue or the UI
+  thread), video callbacks into a 192 px RV32 buffer, paused, `:input-fast-seek` (keyframes), one spot per 10 s (10-240), read coarse to
+  fine, a hovered spot first, then the player closes. **VLC 3.0.24 + AV1**: its d3d11va takes 10-bit AV1 for 8-bit (garbled pictures),
+  and dav1d with its usual threads sticks after a few seeks (feed error -22, the same frame back) - `:codec=dav1d,any
+  :dav1d-thread-frames=1 :dav1d-thread-tiles=1` is right (measured 2026-12-09 on V's films: ~50 ms a picture, ~20 s for 240, +400 MB
+  for a 4K AV1 player until it closes). Normal playback of those files is fine (V). Jellyfin: the bridge's extras() reads
+  `getItem(...).Trickplay[mediaSourceId][width]` and sends `trickplay` (sheets' base URL, source, token, sizes); `Trickplay` only
+  takes a base on the page's own server and sends the token as `Authorization: MediaBrowser Token="…"` - never in a URL or the log.
+  Options: Video > SeekPreviews (files), Jellyfin > JellyfinTrickplay. Hooks `seekhover <f>` / `seekleave`; dump `seekpreview:`.
 - Animated GIF / WebP (0.1.16): GIF frames put together by hand (`/imgdesc` rect, `/grctlext` Delay / Disposal); WIC's WebP decoder
   gives whole frames but no times - those come from the file's ANMF chunks. Other multi-frame files (TIFF pages, icons) stay still.
 - Pictures: Windows' own decoders only (V's call - no ImageMagick). HEIC / AVIF / camera RAW need the Microsoft Store extensions; the empty

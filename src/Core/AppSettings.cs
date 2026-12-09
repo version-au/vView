@@ -55,6 +55,8 @@ namespace vView.Core
         public List<string> RecentStreams { get; set; } = new List<string>();
         /// <summary>How much of a network stream VLC holds before playing, in ms (more = smoother on a poor network, later).</summary>
         public int NetworkCaching { get; set; } = 1000;
+        /// <summary>Pictures on the seek bar for video files: read in the background while one plays (SeekStrip). The time shows either way.</summary>
+        public bool SeekPreviews { get; set; } = true;
 
         // ---- music (the bar's buttons under a song) ----
         /// <summary>"Off", "All" (the playlist over again) or "One" (this song over again).</summary>
@@ -94,6 +96,8 @@ namespace vView.Core
         public bool JellyfinAutoNext { get; set; } = true;
         /// <summary>A Skip intro button during the intro (the server's intro times - Intro Skipper).</summary>
         public bool JellyfinSkipIntro { get; set; } = true;
+        /// <summary>The server's trickplay pictures on the seek bar under a Jellyfin video (when the server has made them).</summary>
+        public bool JellyfinTrickplay { get; set; } = true;
         /// <summary>0.1.9-0.1.10's one server - moved into JellyfinServers when settings load.</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string JellyfinServer { get; set; }

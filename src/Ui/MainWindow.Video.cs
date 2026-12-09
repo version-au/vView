@@ -81,6 +81,7 @@ namespace vView.Ui
             // it lets the mouse through (it took every click on Jellyfin's page after Back, and on a picture after a video)
             Video.IsVisibleChanged += (s, e) => VideoOverlay.Visibility = Video.IsVisible ? Visibility.Visible : Visibility.Collapsed;
             VideoOverlay.Visibility = Visibility.Collapsed;
+            InitSeekPreview();
             var worker = new Thread(() => { foreach (Action a in _vlcQueue.GetConsumingEnumerable()) a(); }) { IsBackground = true, Name = "VLC calls" };
             worker.Start();
             // VLC's engine: started now in the background, so the first video opens as fast as the rest
@@ -238,6 +239,8 @@ namespace vView.Ui
             UpdateVideoBar();
             MediaControlsLater();   // Windows' media controls and the taskbar progress: cleared in a moment if nothing else starts
             _jfPrompt?.Clear();     // Skip intro / Up next
+            StopSeekStrip();        // the seek bar's pictures
+            HideSeekPreview();
             if (_mp == null) return Task.CompletedTask;
             return Vlc(() =>
             {
@@ -251,8 +254,10 @@ namespace vView.Ui
 
         void CloseVideo()
         {
+            SeekStrip strip = _strip;   // its player closes before VLC's engine does
             Task stopped = StopVideo();
             stopped.Wait(3000);
+            strip?.Join(3000);
             Vlc(() => { try { _mp?.Dispose(); _vlc?.Dispose(); } catch { } }).Wait(3000);
             _vlcQueue.CompleteAdding();
         }
@@ -504,6 +509,8 @@ namespace vView.Ui
             LengthText.Text = live ? "Live" : length > 0 ? Format.Time(length) : "";
             SeekBar.IsEnabled = !live;
             SeekBar.Opacity = live ? 0.35 : 1;
+            if (live) HideSeekPreview();
+            SeekStripTick(length);
             double f = length > 0 ? Math.Max(0, Math.Min(1, (double)time / length)) : 0;
             if (!_seeking)
             {
@@ -657,6 +664,7 @@ namespace vView.Ui
                         if (_mp.IsSeekable) _mp.Position = f;
                     });
                 }
+                if (!bar.IsMouseOver) HideSeekPreview();   // dragged off the bar and let go
             }
             UpdateVideoBar();
         }

@@ -144,6 +144,9 @@ namespace vView.Ui
                     case "stall": System.Threading.Interlocked.Exchange(ref _vTimeAt, Environment.TickCount64 - 120000); break;   // as if stuck
                     case "mnext": PlayNeighbour(true); break;   // the bar's next / back
                     case "mback": PlayNeighbour(false); break;
+                    // the seek bar's preview: seekhover <fraction> as if the mouse were there; seekleave
+                    case "seekhover": _seekHover = true; _seekHoverX = SeekBar.ActualWidth * double.Parse(arg, System.Globalization.CultureInfo.InvariantCulture); RefreshSeekPreview(); break;
+                    case "seekleave": HideSeekPreview(); break;
                     case "seekto": SeekToFraction(double.Parse(arg, System.Globalization.CultureInfo.InvariantCulture)); break;
                     case "seek": SeekBy(int.Parse(arg)); break;
                     case "details": ToggleDetails(); break;
@@ -167,6 +170,7 @@ namespace vView.Ui
                         sb.AppendLine("classic: " + ClassicState());
                         sb.AppendLine("prompt: " + PromptState());
                         sb.AppendLine("eq: " + EqState());
+                        sb.AppendLine("seekpreview: " + SeekPreviewState());
                         sb.AppendLine("bar: slide=" + SlideBtn.Visibility + " classicBtn=" + ClassicBtn.Visibility + " shuffle=" + ShuffleBtn.Visibility + " audio=" + AudioBtn.Visibility);
                         sb.AppendLine("items: " + string.Join(" | ", _items.Select(i => i.Name)));
                         sb.AppendLine("empty: " + Empty.Visibility + " " + EmptyText.Text);
