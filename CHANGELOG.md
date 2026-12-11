@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.35
+## 0.1.35 · release
 
 - Subtitles are off when a video starts, unless you turn them on in Options > General.
 - Choose the audio language videos start with in Options > Audio (English to start with).
