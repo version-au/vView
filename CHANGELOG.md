@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.35
+
+- Subtitles are off when a video starts, unless you turn them on in Options > General.
+- Choose the audio language videos start with in Options > Audio (English to start with).
+
 ## 0.1.34 · release
 
 - Point at the seek bar under a video to see a picture of that moment and its time. Video files get theirs from the video itself, read in the background while it plays (Options > Video). Jellyfin videos use the server's trickplay pictures (Options > Jellyfin).

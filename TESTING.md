@@ -1,5 +1,16 @@
 # Testing
 
+## 0.1.35: subtitles on / off and the audio language
+1. A fresh install (or a settings.json without them): Options > General > Subtitles is off; Options > Audio > Language says English.
+2. Subtitles off: play a video with subtitles inside it (one marked default too), and one with a .srt of the same name beside it - no
+   subtitles show. The bar's subtitles button lists them with Off ticked; picking one shows it.
+3. Subtitles on: the same videos start with subtitles - English ones first when there are several, else the first.
+4. A video with English and other audio tracks (English not the first): it starts in English. Set the language to another one the video
+   has (e.g. Japanese): it starts in that one, and the subtitles (if on) prefer it too. A language the video hasn't got: its usual track.
+   "The video's own": VLC's usual pick.
+5. Jellyfin: the audio and subtitles chosen in Jellyfin's page still win over these settings.
+6. Close and open vView: both settings are kept.
+
 ## 0.1.34: pictures on the seek bar
 1. Play a video file (a 1080p H.264 one, then a 4K 10-bit AV1 one from vEncode). Point at the seek bar: a card over the bar shows the
    time there and a picture of that moment, following the mouse. It shows over the playing video, and stays inside the window at the bar's ends.

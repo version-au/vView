@@ -202,7 +202,10 @@ namespace vView.Ui
                 int volume = _settings.Volume;
                 bool muted = _settings.Muted;
                 JellyfinPlay jf = it.Jellyfin;
-                _subsOffPending = jf != null && jf.SubsOff;
+                string lang = _settings.AudioLanguageCode();
+                bool subs = _settings.Subtitles;
+                // Jellyfin's own choice; else Options > General's subtitles switch (off also turns off a file VLC marks as default or finds beside the video)
+                _subsOffPending = jf != null ? jf.SubsOff : !subs;
                 Vlc(() =>
                 {
                     // a stream by its address (VLC buffers network-caching ms first); a file by its path
@@ -215,6 +218,12 @@ namespace vView.Ui
                         if (jf.StartMs > 0) m.AddOption(":start-time=" + (jf.StartMs / 1000.0).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
                         if (jf.AudioTrack >= 0) m.AddOption(":audio-track=" + jf.AudioTrack);
                         if (jf.SubTrack >= 0) m.AddOption(":sub-track=" + jf.SubTrack);
+                    }
+                    else
+                    {
+                        // Options: the audio language, and subtitles on (that language first, else any) or off
+                        if (lang != null) m.AddOption(":audio-language=" + lang);
+                        m.AddOption(":sub-language=" + (!subs ? "none" : lang != null ? lang + ",any" : "any"));
                     }
                     _media = m;
                     _mp.Play(m);

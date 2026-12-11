@@ -49,6 +49,26 @@ namespace vView.Core
         public bool Loop { get; set; }
         /// <summary>Decode on the graphics card (VLC's --avcodec-hw=any).</summary>
         public bool HardwareDecoding { get; set; } = true;
+        /// <summary>Show subtitles when a video starts (in the audio language when it has them). Off: none until picked from the bar.</summary>
+        public bool Subtitles { get; set; }
+        /// <summary>The audio track a video starts with, as a language name from <see cref="Languages"/> ("The video's own" = VLC's pick).</summary>
+        public string AudioLanguage { get; set; } = "English";
+
+        /// <summary>The languages Options offers, with their ISO 639-1 codes for VLC (null = no preference).</summary>
+        public static readonly (string Name, string Code)[] Languages =
+        {
+            ("The video's own", null), ("English", "en"), ("Arabic", "ar"), ("Chinese", "zh"), ("Danish", "da"), ("Dutch", "nl"),
+            ("Finnish", "fi"), ("French", "fr"), ("German", "de"), ("Greek", "el"), ("Hindi", "hi"), ("Italian", "it"),
+            ("Japanese", "ja"), ("Korean", "ko"), ("Norwegian", "no"), ("Polish", "pl"), ("Portuguese", "pt"), ("Russian", "ru"),
+            ("Spanish", "es"), ("Swedish", "sv"), ("Thai", "th"), ("Turkish", "tr"), ("Vietnamese", "vi")
+        };
+
+        /// <summary>The code for <see cref="AudioLanguage"/>, or null for none.</summary>
+        public string AudioLanguageCode()
+        {
+            foreach (var l in Languages) if (l.Name == AudioLanguage) return l.Code;
+            return null;
+        }
         public int Volume { get; set; } = 80;
         public bool Muted { get; set; }
         /// <summary>Network streams opened lately, newest first (Open network stream lists them).</summary>

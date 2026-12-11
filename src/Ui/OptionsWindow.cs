@@ -65,6 +65,11 @@ namespace vView.Ui
             Row(c, "Opening a file while vView is open", "From Explorer, vXplorer, a shortcut …", null, Segmented(
                 Opt("Use this window", !_s.OpenInNewWindow, () => _s.OpenInNewWindow = false),
                 Opt("Open a new window", _s.OpenInNewWindow, () => _s.OpenInNewWindow = true)));
+            c = Card(general, "Subtitles");
+            Switch(c, "Show subtitles when a video starts", "Off: none until you pick them from the bar under the video",
+                   "On: the video's subtitles in your audio language (Options > Audio) when it has them, else its first ones. " +
+                   "Jellyfin videos use what you chose in Jellyfin.",
+                   _s.Subtitles, v => _s.Subtitles = v);
             c = Card(general, "The mouse wheel");
             Row(c, "Turning the wheel over a picture", "Ctrl + wheel always zooms", null, Segmented(
                 Opt("Zooms", _s.Wheel == "Zoom", () => _s.Wheel = "Zoom"),
@@ -138,6 +143,11 @@ namespace vView.Ui
                 Opt("The full window", _s.MusicView != "Classic", () => _s.MusicView = "Full"),
                 Opt("The classic player", _s.MusicView == "Classic", () => _s.MusicView = "Classic")));
             Switch(c, "Show the playlist beside the song", "In the full window - also the list button in the bar", null, _s.ShowPlaylist, v => _s.ShowPlaylist = v);
+            c = Card(audio, "Language");
+            Row(c, "Audio language for videos", "The track a video starts with, when it has one in this language",
+                "A video with more than one audio track starts with the one in this language; without one, it plays its usual track. " +
+                "You can still switch tracks from the bar under the video. Jellyfin videos use what you chose in Jellyfin.",
+                Combo(AppSettings.Languages.Select(l => l.Name).ToArray(), _s.AudioLanguage, v => _s.AudioLanguage = v));
             c = Card(audio, "The classic player");
             Switch(c, "Keep it on top of other windows", "Also the pin at its top; folded into one line it's always on top", null, _s.ClassicOnTop, v => _s.ClassicOnTop = v);
             Switch(c, "Show the equaliser", "Also its EQ button", null, _s.ClassicShowEq, v => _s.ClassicShowEq = v);
