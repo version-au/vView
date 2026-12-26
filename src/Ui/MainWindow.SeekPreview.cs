@@ -105,7 +105,7 @@ namespace vView.Ui
             {
                 Point top = ToScreenDips(SeekBar, new Point(x, 0));
                 Point left = ToScreenDips(Root, new Point(0, 0)), right = ToScreenDips(Root, new Point(Root.ActualWidth, 0));
-                _seekPreview.ShowAt(top, left.X, right.X, Format.Time(ms), pic, showPic, shape);
+                _seekPreview.ShowAt(top, left.X, right.X, Format.Time(ms), pic, showPic, shape, _chapters.NameAt(ms));
             }
             catch (InvalidOperationException) { }   // not on a screen right now
         }
@@ -123,7 +123,7 @@ namespace vView.Ui
             Trickplay tp = _playing?.Jellyfin?.Trickplay;
             return "strip=" + (_strip == null ? "-" : _strip.Done + "/" + _strip.Count + (_strip.Failed != null ? " failed: " + _strip.Failed : "")) +
                    " trickplay=" + (tp == null ? "-" : tp.Count + " every " + tp.IntervalMs + " ms, " + tp.Width + "x" + tp.Height) +
-                   " shown=" + (_seekPreview?.IsVisible == true) + " time=" + (_seekPreview?.TimeText ?? "-") + " picture=" + (_seekPreview?.HasPicture == true);
+                   " shown=" + (_seekPreview?.IsVisible == true) + " time=" + (_seekPreview?.TimeText ?? "-") + " chapter=" + (_seekPreview?.ChapterText ?? "-") + " picture=" + (_seekPreview?.HasPicture == true);
         }
     }
 }

@@ -429,6 +429,7 @@ namespace vView.Ui
             RenderOptions.SetBitmapScalingMode(Pic, _zoom >= 2 ? BitmapScalingMode.NearestNeighbor : BitmapScalingMode.HighQuality);
             ZoomText.Content = (_fit ? "Fit · " : "") + Math.Round(_zoom * 100) + "%";
             Stage.Cursor = (dw > sw + 1 || dh > sh + 1) ? (_dragging ? Cursors.SizeAll : Cursors.Hand) : null;
+            UpdateSaveTurnButton();
         }
 
         void ZoomBy(double factor, Point? at)

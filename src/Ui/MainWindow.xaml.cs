@@ -179,6 +179,8 @@ namespace vView.Ui
         void UpdateMaximized()
         {
             bool max = WindowState == WindowState.Maximized;
+            // the small window maximised (Win+Up, a snap): it's the full window again, maximised
+            if (_mini && max) { _miniBackState = WindowState.Maximized; SetMini(false); return; }
             // a borderless window maximised hangs off the screen by its frame (not in full screen, which covers it on purpose)
             Root.Margin = max && !_fullScreen ? new Thickness(WindowEffects.MaximizedOverhang(_hwnd)) : new Thickness(0);
             // Jellyfin's page is a window of its own and would take the mouse at the edges: room for the resize border around it
@@ -202,7 +204,14 @@ namespace vView.Ui
                 return;
             }
             StopSlideshow();
-            if (!_fullScreen)
+            if (_mini)
+            {
+                // the small window: where it is is kept for next time; the full window's place is the one from before
+                if (WindowState == WindowState.Normal) { _settings.MiniWidth = Width; _settings.MiniLeft = Left; _settings.MiniTop = Top; }
+                _settings.Left = _miniBack.Left; _settings.Top = _miniBack.Top; _settings.Width = _miniBack.Width; _settings.Height = _miniBack.Height;
+                _settings.Maximized = _miniBackState == WindowState.Maximized;
+            }
+            else if (!_fullScreen)
             {
                 Rect r = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
                 _settings.Left = r.Left; _settings.Top = r.Top; _settings.Width = r.Width; _settings.Height = r.Height;
@@ -322,6 +331,7 @@ namespace vView.Ui
             _index = index;
             MediaItem it = Current;
             it.IsCurrent = true;
+            if (_mini && it.Kind != MediaKind.Video) SetMini(false);   // the small window is for videos
             Strip.ScrollIntoView(it);
             int v = ++_showVersion;
             NameText.Text = it.Name;
@@ -355,6 +365,7 @@ namespace vView.Ui
         {
             StopVideo();
             HidePicture();
+            SetMini(false);
             Empty.Visibility = Visibility.Visible;
             EmptyText.Text = why ?? "Open a media file, or drop one here";
             EmptyGlyph.Text = why == null ? "" : "";
@@ -603,6 +614,7 @@ namespace vView.Ui
         {
             if (Current == null) return;
             if (Current.IsStream) { CopyPath(); return; }
+            if (PictureShowing) { CopyPicture(); return; }   // the picture itself too
             try
             {
                 var list = new System.Collections.Specialized.StringCollection { Current.Path };
@@ -715,6 +727,7 @@ namespace vView.Ui
         void SetFullScreen(bool on)
         {
             if (on == _fullScreen) return;
+            if (on && _mini) SetMini(false);   // from the small window: the full one first
             if (on)
             {
                 _stateBefore = WindowState;
@@ -792,8 +805,9 @@ namespace vView.Ui
         {
             if (_theme != null && _blur != _settings.ThemeOpacity) ApplyTheme();   // Use the theme's opacity changed
             bool full = _fullScreen;
-            TopRow.Height = new GridLength(full ? 0 : 44);
-            TopBar.Visibility = full ? Visibility.Collapsed : Visibility.Visible;
+            // the small window keeps a thin strip along the top to resize it by (the video is VLC's own window and takes the mouse)
+            TopRow.Height = new GridLength(full ? 0 : _mini ? MiniTop : 44);
+            TopBar.Visibility = full || _mini ? Visibility.Collapsed : Visibility.Visible;
             UpdateStrip();
             UpdateDetailsCard();
             UpdateMusicButtons();
@@ -810,7 +824,7 @@ namespace vView.Ui
         /// <summary>The details beside the picture (not over Jellyfin's page, nor in full screen).</summary>
         void UpdateDetailsCard()
         {
-            bool details = _settings.ShowDetails && !_fullScreen && !_jfShown;
+            bool details = _settings.ShowDetails && !_fullScreen && !_jfShown && !_mini;
             DetailsCard.Visibility = details ? Visibility.Visible : Visibility.Collapsed;
             DetailsCol.Width = new GridLength(details ? 268 : 0);
             DetailsBtn.Background = details ? (Brush)FindResource("vx.Selected") : Brushes.Transparent;
@@ -851,7 +865,14 @@ namespace vView.Ui
                 FillTrackMenu(subs, true);
                 menu.Items.Add(audio);
                 menu.Items.Add(subs);
+                if (it.Kind == MediaKind.Video)
+                {
+                    if (_chapters.Count > 0) menu.Items.Add(ChaptersMenu());
+                    menu.Items.Add(ShapeMenu());
+                }
                 menu.Items.Add(Item(_fullScreen ? "Leave full screen" : "Full screen", _fullScreen ? "\uE73F" : "\uE740", "F11", () => SetFullScreen(!_fullScreen)));
+                if (it.Kind == MediaKind.Video)
+                    menu.Items.Add(Item(_mini ? "Back to the full window" : "Small window on top", _mini ? "\uE740" : "\uE73F", "Ctrl+M", () => SetMini(!_mini)));
                 if (it.Jellyfin != null)
                 {
                     menu.Items.Add(Item("Play the next one", "", "Page Down", () => JellyfinNextPrevious(true)));
@@ -868,6 +889,13 @@ namespace vView.Ui
             menu.Items.Add(Item("Show in its folder", "\uE838", null, ShowInFolder, file));
             menu.Items.Add(Item("Copy", "\uE8C8", "Ctrl+C", CopyFile, file));
             menu.Items.Add(Item(it != null && it.IsStream ? "Copy address" : "Copy path", "\uE71B", "Ctrl+Shift+C", CopyPath, it != null && it.Jellyfin == null));
+            if (PictureShowing)
+            {
+                menu.Items.Add(new Separator());
+                menu.Items.Add(Item("Save it turned this way", "\uE74E", "Ctrl+S", SaveTurned, _turn % 360 != 0 && CanSaveTurnedNow));
+                menu.Items.Add(Item("Set as wallpaper", "\uE771", null, SetAsWallpaper));
+                menu.Items.Add(Item("Print…", "\uE749", "Ctrl+P", PrintPicture));
+            }
             menu.Items.Add(new Separator());
             menu.Items.Add(Item("Options", "\uE713", "Ctrl+,", () => ShowOptions(false)));
             if (!onWindow)
@@ -939,7 +967,16 @@ namespace vView.Ui
             // the playlist has the focus: Up / Down move through it (not the volume)
             if (none && (key == Key.Up || key == Key.Down) && FocusedList != null) return;
             bool handled = true;
-            if (media && none && (key == Key.PageDown || key == Key.PageUp)) PlayNeighbour(key == Key.PageDown);
+            bool video = media && Current.Kind == MediaKind.Video;
+            // a video: chapters (Shift+N / P), subtitles earlier / later (G / H; Shift = the sound), the picture's shape (A), the small window
+            if (video && shift && (key == Key.N || key == Key.P)) ChapterStep(key == Key.N);
+            else if (video && (none || shift) && (key == Key.G || key == Key.H)) NudgeDelay(none, key == Key.G ? -DelayStep : DelayStep);
+            else if (video && none && key == Key.A) SetShape(VideoShape.After(_shape), true);
+            else if (video && ctrl && key == Key.M) SetMini(!_mini);
+            else if (none && key == Key.Escape && _mini) SetMini(false);
+            else if (!media && ctrl && key == Key.S) SaveTurned();
+            else if (!media && ctrl && key == Key.P) PrintPicture();
+            else if (media && none && (key == Key.PageDown || key == Key.PageUp)) PlayNeighbour(key == Key.PageDown);
             else if (media && none && (key == Key.N || key == Key.P)) PlayNeighbour(key == Key.N);
             // a video or sound: the arrows (and J / L) move through it, as in other players - Page Up / Down still go to the next file
             else if (media && none && (key == Key.Right || key == Key.L)) SeekBy(10);

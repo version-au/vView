@@ -24,12 +24,19 @@ take any file types over by itself - *Options > General > Default app* does that
   them, and the pictures either side load ahead.
 * **Details** beside the picture (I): size, dimensions, when it was taken, camera, exposure.
 * **Slideshow** (F5), with its own timing.
+* **Copy** (Ctrl+C) copies the picture itself and its file: paste it into a chat or a document, or into a folder.
+* **Save it turned** (Ctrl+S, after R) - JPEG, PNG, BMP, TIFF; a JPEG isn't compressed again. **Set as wallpaper** and **Print** (Ctrl+P)
+  in the right-click menu.
 
 ### Videos and sounds
 
 * Opening one just plays it, as VLC does: play / pause, the timeline, volume (or the mouse wheel over the video), mute, play again.
 * **Audio track and subtitles** under the video: choose the track, choose or turn off subtitles, or add a subtitle file (one with the
   video's name is picked up by itself).
+* **Out of step?** Move the subtitles (G / H) or the sound (Shift+G / Shift+H) earlier or later.
+* **Chapters:** marks on the timeline, the chapter's name when you point at it, Shift+N / Shift+P, and a list in the right-click menu.
+* **Picture shape** (A, or the right-click menu): as the video is, fill or stretch to the window, 16:9, 4:3, 2.35:1.
+* **A small window on top** (Ctrl+M): the video in a small window that stays over your other windows.
 * **Network streams** (Ctrl+N): rtsp://, rtmp://, http(s)://, udp:// … addresses, with the recent ones remembered, and how much to hold
   before playing (*Options > Video*).
 * Graphics card decoding, autoplay and repeat in Options.

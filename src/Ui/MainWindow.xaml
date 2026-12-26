@@ -86,6 +86,9 @@
                     <Button Style="{StaticResource vx.IconButton}" Content="&#xE7AD;" ToolTip="Rotate right (R)" Click="RotateRight_Click" RenderTransformOrigin="0.5,0.5">
                         <Button.RenderTransform><ScaleTransform ScaleX="-1"/></Button.RenderTransform>
                     </Button>
+                    <!-- shows once the picture has been turned: saves it that way (MainWindow.PictureTools.cs) -->
+                    <Button x:Name="SaveTurnBtn" Style="{StaticResource vx.IconButton}" Content="&#xE74E;" ToolTip="Save it turned this way (Ctrl+S)"
+                            Click="SaveTurned_Click" Visibility="Collapsed"/>
                     <Rectangle Style="{StaticResource vx.CommandSeparator}"/>
                 </StackPanel>
                 <Button x:Name="SlideBtn" Style="{StaticResource vx.IconButton}" Content="&#xE786;" ToolTip="Slideshow (F5)" Click="Slideshow_Click"/>
@@ -94,6 +97,8 @@
                 <Button x:Name="DetailsBtn" Style="{StaticResource vx.IconButton}" Content="&#xE946;" ToolTip="Details (I)" Click="Details_Click"/>
                 <!-- a song: into the classic player (a small window) -->
                 <Button x:Name="ClassicBtn" Style="{StaticResource vx.IconButton}" Content="&#xE73F;" ToolTip="Classic player (a small window)" Click="Classic_Click" Visibility="Collapsed"/>
+                <!-- a video: this window made small and kept on top (MainWindow.VideoTools.cs) -->
+                <Button x:Name="MiniBtn" Style="{StaticResource vx.IconButton}" Content="&#xE73F;" ToolTip="Small window on top (Ctrl+M)" Click="Mini_Click" Visibility="Collapsed"/>
                 <Button Style="{StaticResource vx.IconButton}" Content="&#xE740;" ToolTip="Full screen (F11)" Click="FullScreen_Click"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,12,0">
@@ -103,7 +108,7 @@
         </DockPanel>
 
         <!-- ===== The picture / video, and the details beside it ===== -->
-        <Grid Grid.Row="1" Margin="10,0,10,0">
+        <Grid x:Name="StageArea" Grid.Row="1" Margin="10,0,10,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition x:Name="DetailsCol" Width="0"/>
@@ -248,11 +253,14 @@
                     <Border Height="4" CornerRadius="2" Background="{DynamicResource vx.Track}" VerticalAlignment="Center"/>
                     <Border x:Name="VolumeFill" Height="4" CornerRadius="2" Background="{DynamicResource vx.Accent}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
                 </Grid>
+                <Button x:Name="MiniBackBtn" Style="{StaticResource vx.IconButton}" Content="&#xE740;" ToolTip="Back to the full window (Esc)" Click="Mini_Click" Visibility="Collapsed"/>
             </StackPanel>
             <Grid x:Name="SeekBar" Height="24" Background="Transparent" Cursor="Hand"
                   MouseLeftButtonDown="Bar_MouseDown" MouseMove="Bar_MouseMove" MouseLeftButtonUp="Bar_MouseUp">
                 <Border Height="4" CornerRadius="2" Background="{DynamicResource vx.Track}" VerticalAlignment="Center"/>
                 <Border x:Name="SeekFill" Height="4" CornerRadius="2" Background="{DynamicResource vx.Accent}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                <!-- where the video's chapters start -->
+                <Canvas x:Name="SeekMarks" IsHitTestVisible="False"/>
                 <Ellipse x:Name="SeekKnob" Width="12" Height="12" Fill="{DynamicResource vx.Fg}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
             </Grid>
         </DockPanel>

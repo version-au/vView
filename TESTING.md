@@ -1,5 +1,57 @@
 # Testing
 
+## 0.1.36 - video timing, chapters, picture shape, the small window; pictures: copy, save turned, wallpaper, print
+Automatic: vView.Tests (78) - `ChaptersTests`, `VideoShapeTests`, `MusicOrderTests`, `MediaTests` (file types, folder order, playlists,
+drops), `SettingsAndFormatTests`, `PictureSaveTests` (a turned JPEG's picture is byte for byte the same; PNG / BMP / TIFF turn and turn
+back). Checked before commit with a test copy: chapters, timing, shapes, the small window (on, click, double-click, full screen, a
+picture opened, closed while small), copy and save turned. **Not run for real: Set as wallpaper and Print** - please try those two.
+
+Timing
+1. Play a video with subtitles showing. Press H three times: the top bar says "Subtitles 0.3 s later" and they come later. G goes back
+   the other way ("Subtitles in step" at zero, then "0.1 s earlier").
+2. Shift+H / Shift+G do the same for the sound ("Sound 0.1 s later").
+3. The bar's Subtitles button: under the tracks, "Timing: 0.3 s later", Earlier by 0.1 s, Later by 0.1 s, Back in step. The menu stays
+   open while you click them. The Audio track button has the same for the sound.
+4. Open another video: both are back in step.
+5. A Jellyfin video: set subtitles later, pause for more than 2 minutes, play (it reconnects): the timing is still as you set it.
+
+Chapters
+6. Play a film that has chapters (most .mkv films): small marks on the seek bar where they start. Point at the bar: the card shows the
+   chapter's name above the time.
+7. Shift+N: jumps to the next chapter and the top bar shows its name. In the last one: "That's the last chapter". Shift+P: back to this
+   chapter's start, or the one before if you're in its first 3 seconds.
+8. Right-click the video > Chapters: the list with each one's time, the one playing ticked; click one to go there.
+9. A video without chapters: no marks, no Chapters in the menu, Shift+N says "This video has no chapters".
+
+Picture shape
+10. Play a 4:3 video (black bars at the sides). A: "Picture: filling the window" - no bars, the top and bottom cut off. Resize the
+    window: it keeps filling. A again: stretched to the window; then 16:9, 4:3, 2.35:1, and back to "as the video is".
+11. Right-click > Picture shape: the same six, the one in use ticked.
+12. Open another video: it shows as it is (not in the last one's shape).
+
+The small window
+13. Play a video, click the new button at the top (left of full screen) or Ctrl+M: the window becomes small in the screen's bottom
+    right corner, with only play, the time, the seek bar, mute and a "back" button under the video. It stays over other windows.
+14. Drag it by the video. Click the video: pause / play. The wheel: volume. Resize it by its edges and corners.
+15. Double-click the video, Esc, or the button on its bar: the full window is back where and as big as it was (maximised if it was).
+16. Ctrl+M again: the small window is where and as wide as you left it. Close vView while small, start it again: the full window opens
+    in its usual place.
+17. In the small window: F11 goes full screen (Esc then gives the full window); the next video (N) stays small; opening a picture or a
+    song, or Back to Jellyfin, brings the full window back.
+18. A Jellyfin episode in the small window: Up next / Skip intro still show over its corner, and the next episode stays small.
+
+Pictures
+19. Open a picture, Ctrl+C: "Copied - paste the picture, or its file into a folder". Paste into Paint or a chat: the picture. Paste in
+    vXplorer or Explorer: the file. Turn it (R) first: it pastes turned. A PNG with see-through parts pastes on white in Paint.
+20. Turn a JPEG photo (R): a Save button appears beside the rotate buttons. Click it (or Ctrl+S): "Saved turned", the picture stays
+    turned, the button goes, the strip's thumbnail turns. Close and open it again, and open it in another program: still turned. Its
+    file size is the same, or 36 bytes bigger for a JPEG that had no camera details.
+21. The same with a PNG. A WebP, HEIC or animated GIF: no Save button; Ctrl+S says "vView can't save this kind of picture turned".
+    A read-only file: "Couldn't save it: The file is read-only".
+22. Right-click a picture > Set as wallpaper: "Set as your wallpaper" and the desktop changes (a turned picture, or a WebP / HEIC, goes
+    on as it shows).
+23. Right-click > Print… (or Ctrl+P): Windows' print window, the page already on its side for a wide picture; Print: it fills the page.
+
 ## 0.1.35: subtitles on / off and the audio language
 1. A fresh install (or a settings.json without them): Options > General > Subtitles is off; Options > Audio > Language says English.
 2. Subtitles off: play a video with subtitles inside it (one marked default too), and one with a .srt of the same name beside it - no

@@ -20,7 +20,7 @@ namespace vView.Ui
         readonly Window _main;
         readonly Border _picture;
         readonly Image _image;
-        readonly TextBlock _time;
+        readonly TextBlock _time, _chapter;
         Point _at;   // the point on the bar's top edge it sits over, in screen DIPs
         double _minX, _maxX;   // the main window's left and right edges, screen DIPs
 
@@ -55,7 +55,14 @@ namespace vView.Ui
             _picture = new Border { Width = Core.SeekStrip.PictureWidth, CornerRadius = new CornerRadius(4), ClipToBounds = true, Child = _image };
             _picture.SetResourceReference(Border.BackgroundProperty, "vx.Ctrl");
             stack.Children.Add(_picture);
-            _time = new TextBlock { FontSize = 12.5, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(8, 3, 8, 2) };
+            _chapter = new TextBlock
+            {
+                FontSize = 11.5, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(8, 3, 8, 0), TextTrimming = TextTrimming.CharacterEllipsis,
+                MaxWidth = Core.SeekStrip.PictureWidth - 8, Visibility = Visibility.Collapsed
+            };
+            _chapter.SetResourceReference(TextBlock.ForegroundProperty, "vx.FgDim");
+            stack.Children.Add(_chapter);
+            _time =new TextBlock { FontSize = 12.5, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(8, 3, 8, 2) };
             stack.Children.Add(_time);
             card.Child = stack;
             Content = card;
@@ -70,18 +77,21 @@ namespace vView.Ui
 
         /// <summary>What it shows now: the time, and a picture (null = the time alone); pictureShape = height / width while none has come yet.</summary>
         public string TimeText { get { return _time.Text; } }
+        public string ChapterText { get { return _chapter.Text; } }
         public bool HasPicture { get { return _picture.Visibility == Visibility.Visible && _image.Source != null; } }
 
         /// <summary>
         /// Show it over a point on the seek bar's top edge (screen DIPs). picture null and showPicture true: the picture's place is kept
         /// (dim) while it's being read, so the card doesn't jump.
         /// </summary>
-        public void ShowAt(Point barTop, double minX, double maxX, string time, BitmapSource picture, bool showPicture, double shape)
+        public void ShowAt(Point barTop, double minX, double maxX, string time, BitmapSource picture, bool showPicture, double shape, string chapter = null)
         {
             _at = barTop;
             _minX = minX;
             _maxX = maxX;
             _time.Text = time;
+            _chapter.Text = chapter ?? "";
+            _chapter.Visibility = string.IsNullOrEmpty(chapter) ? Visibility.Collapsed : Visibility.Visible;
             _picture.Visibility = showPicture ? Visibility.Visible : Visibility.Collapsed;
             if (showPicture)
             {

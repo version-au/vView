@@ -66,6 +66,7 @@ namespace vView.Ui
             }
             // from the classic player (its menu, Ctrl+J): the page is in this window - it comes back (songs still open in the classic player)
             if (ClassicShowing) LeaveClassic(false);
+            SetMini(false);   // the page needs the full window
             JellyfinBackTimer().Stop();
             StopSlideshow();
             LeaveJellyfinVideo();

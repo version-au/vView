@@ -147,6 +147,22 @@ namespace vView.Ui
                     // the seek bar's preview: seekhover <fraction> as if the mouse were there; seekleave
                     case "seekhover": _seekHover = true; _seekHoverX = SeekBar.ActualWidth * double.Parse(arg, System.Globalization.CultureInfo.InvariantCulture); RefreshSeekPreview(); break;
                     case "seekleave": HideSeekPreview(); break;
+                    // 0.1.36: mini (the small window on / off) | minipress <clicks> | shape <Own|Fill|Stretch|16:9|4:3|2.35:1> | shapenext |
+                    // subdelay <ms> / audiodelay <ms> (0 = back in step) | chapter <next|prev> | copy | saveturned | key <Key> [Ctrl|Shift]
+                    case "mini": SetMini(!_mini); break;
+                    case "minipress": MiniPress(int.Parse(arg)); break;
+                    case "shape": SetShape(arg, true); break;
+                    case "shapenext": SetShape(VideoShape.After(_shape), true); break;
+                    case "subdelay": NudgeDelay(true, long.Parse(arg)); break;
+                    case "audiodelay": NudgeDelay(false, long.Parse(arg)); break;
+                    case "chapter": ChapterStep(arg != "prev"); break;
+                    case "copy": CopyFile(); break;
+                    case "saveturned": SaveTurned(); break;
+                    case "clip":   // clip <file>: what's on the clipboard
+                        File.WriteAllText(arg, "formats: " + string.Join(",", Clipboard.GetDataObject()?.GetFormats(false) ?? new string[0]) +
+                                               "\r\nimage: " + (Clipboard.ContainsImage() ? Clipboard.GetImage().PixelWidth + "x" + Clipboard.GetImage().PixelHeight : "-") +
+                                               "\r\nfiles: " + (Clipboard.ContainsFileDropList() ? string.Join("|", Clipboard.GetFileDropList().Cast<string>()) : "-"));
+                        break;
                     case "seekto": SeekToFraction(double.Parse(arg, System.Globalization.CultureInfo.InvariantCulture)); break;
                     case "seek": SeekBy(int.Parse(arg)); break;
                     case "details": ToggleDetails(); break;
@@ -171,6 +187,7 @@ namespace vView.Ui
                         sb.AppendLine("prompt: " + PromptState());
                         sb.AppendLine("eq: " + EqState());
                         sb.AppendLine("seekpreview: " + SeekPreviewState());
+                        sb.AppendLine("tools: " + VideoToolsState() + " | saveTurn=" + SaveTurnBtn.Visibility);
                         sb.AppendLine("bar: slide=" + SlideBtn.Visibility + " classicBtn=" + ClassicBtn.Visibility + " shuffle=" + ShuffleBtn.Visibility + " audio=" + AudioBtn.Visibility);
                         sb.AppendLine("items: " + string.Join(" | ", _items.Select(i => i.Name)));
                         sb.AppendLine("empty: " + Empty.Visibility + " " + EmptyText.Text);

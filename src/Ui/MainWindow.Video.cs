@@ -82,6 +82,7 @@ namespace vView.Ui
             Video.IsVisibleChanged += (s, e) => VideoOverlay.Visibility = Video.IsVisible ? Visibility.Visible : Visibility.Collapsed;
             VideoOverlay.Visibility = Visibility.Collapsed;
             InitSeekPreview();
+            InitVideoTools();
             var worker = new Thread(() => { foreach (Action a in _vlcQueue.GetConsumingEnumerable()) a(); }) { IsBackground = true, Name = "VLC calls" };
             worker.Start();
             // VLC's engine: started now in the background, so the first video opens as fast as the rest
@@ -125,6 +126,7 @@ namespace vView.Ui
                     _vPlaying = true;
                     // Jellyfin chose no subtitles: off, in case VLC picked one the file marks as its default (not from VLC's own event)
                     if (_subsOffPending) { _subsOffPending = false; Dispatcher.BeginInvoke(new Action(() => Vlc(() => _mp.SetSpu(-1)))); }
+                    Dispatcher.BeginInvoke(new Action(VideoStarted));   // the subtitle / sound timing a reopened stream lost
                 };
                 mp.Paused += (s, e) => _vPlaying = false;
                 mp.Stopped += (s, e) => _vPlaying = false;
@@ -169,6 +171,7 @@ namespace vView.Ui
             _playing = it;
             _ended = false;
             _detailsAdded = false;
+            ResetVideoTools();
             Interlocked.Exchange(ref _vTime, 0);
             Interlocked.Exchange(ref _vLength, 0);
             Interlocked.Exchange(ref _vTimeAt, Environment.TickCount64);
@@ -503,7 +506,7 @@ namespace vView.Ui
             bool show = _playing != null;
             VideoBar.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
             // next / back: Jellyfin's episodes, or the folder's videos - not a network stream
-            Visibility nb = show && (_playing.Jellyfin != null || !_playing.IsStream) ? Visibility.Visible : Visibility.Collapsed;
+            Visibility nb = show && !_mini && (_playing.Jellyfin != null || !_playing.IsStream) ? Visibility.Visible : Visibility.Collapsed;
             if (BackMediaBtn.Visibility != nb) BackMediaBtn.Visibility = NextMediaBtn.Visibility = nb;
             VolumeFill.Width = Math.Max(0, VolumeBar.ActualWidth * (_settings.Muted ? 0 : _settings.Volume) / 100.0);
             MuteBtn.Content = _settings.Muted || _settings.Volume == 0 ? "" : "";
@@ -535,6 +538,7 @@ namespace vView.Ui
                 {
                     uint vw = 0, vh = 0;
                     bool sized = it.Kind == MediaKind.Video && _mp.Size(0, ref vw, ref vh) && vw > 0;
+                    if (it.Kind == MediaKind.Video) ReadVideoFacts(it, length, vw, vh);   // its chapters
                     Dispatcher.BeginInvoke(new Action(() =>
                     {
                         var more = new List<KeyValuePair<string, string>> { new KeyValuePair<string, string>("Length", Format.Time(length)) };
@@ -597,6 +601,7 @@ namespace vView.Ui
                         add.Click += (s, e) => AddSubtitleFile();
                         menu.Items.Add(add);
                     }
+                    if (any) AddTimingItems(menu, subtitles);   // out of step: earlier / later
                 }));
             });
         }
@@ -622,6 +627,7 @@ namespace vView.Ui
         {
             Activate();   // the keys keep working (the layer is a window of its own)
             TakeKeys();
+            if (_mini) { e.Handled = true; MiniPress(e.ClickCount); return; }   // the small window: the video drags it
             if (e.ClickCount <= 2) TogglePlay();
             if (e.ClickCount == 2) SetFullScreen(!_fullScreen);
             e.Handled = true;

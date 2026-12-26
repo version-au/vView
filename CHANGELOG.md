@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.36
+
+- Videos: subtitles or sound out of step can be moved earlier or later, 0.1 s at a time - G / H for subtitles, Shift+G / Shift+H for the sound, or at the bottom of the Subtitles and Audio track menus.
+- Videos with chapters: a mark on the seek bar where each one starts, the chapter's name in the seek bar's card, Shift+N / Shift+P for the next / previous chapter, and a Chapters list in the right-click menu.
+- Videos: Picture shape in the right-click menu (or A) - as the video is, fill the window, stretch to the window, 16:9, 4:3 or 2.35:1 - for videos with black bars or the wrong shape. The next video starts as it is again.
+- Videos: a small window that stays on top of your other windows (the new button at the top, or Ctrl+M). Drag it by the video, resize it by its edges; double-click the video, Esc or the button on its bar goes back to the full window.
+- Pictures: Ctrl+C copies the picture itself as well as its file - paste it into a chat, a document or Paint, or into a folder as before.
+- Pictures: after turning one (R), save it that way with the new Save button or Ctrl+S (JPEG, PNG, BMP, TIFF). A JPEG isn't compressed again - nothing of the picture is lost.
+- Pictures: Set as wallpaper and Print… (Ctrl+P) in the right-click menu.
+- Behind the scenes: many more automatic tests (playlists, shuffle and repeat, settings, chapters, saving a turned picture).
+
 ## 0.1.35 · release
 
 - Subtitles are off when a video starts, unless you turn them on in Options > General.

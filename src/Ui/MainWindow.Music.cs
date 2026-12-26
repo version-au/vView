@@ -215,6 +215,7 @@ namespace vView.Ui
                 LoopBtn.Background = _settings.Loop ? on : Brushes.Transparent;
             }
             ClassicButtons();
+            UpdateMiniBar();
         }
 
         void Shuffle_Click(object sender, RoutedEventArgs e) { SetShuffle(!_settings.MusicShuffle); }
@@ -262,28 +263,19 @@ namespace vView.Ui
                         if (pi >= 0) { PlaySong(pi); return true; }
                     }
                 }
-                if (_index > 0) { PlaySong(_index - 1); return true; }
-                if (repeat == "All" && _items.Count > 1) { PlaySong(_items.Count - 1); return true; }
+                int before = MusicOrder.Previous(_items.Count, _index, repeat);
+                if (before >= 0) { PlaySong(before); return true; }
                 Flash("That's the first one in the list");
                 return true;
             }
             int to = -1;
             if (_settings.MusicShuffle)
             {
-                _shufflePlayed.Add(cur);
-                List<MediaItem> left = _items.Where(i => !_shufflePlayed.Contains(i)).ToList();
-                if (left.Count == 0 && repeat == "All")
-                {
-                    _shufflePlayed.Clear();
-                    _shufflePlayed.Add(cur);
-                    left = _items.Where(i => i != cur).ToList();
-                    if (left.Count == 0) left.Add(cur);
-                }
-                if (left.Count > 0) to = _items.IndexOf(left[_rnd.Next(left.Count)]);
+                MediaItem pick = MusicOrder.Shuffle(_items, cur, _shufflePlayed, repeat, _rnd);
+                if (pick != null) to = _items.IndexOf(pick);
                 if (to >= 0) _shuffleBack.Add(cur);
             }
-            else if (_index + 1 < _items.Count) to = _index + 1;
-            else if (repeat == "All") to = 0;
+            else to = MusicOrder.Next(_items.Count, _index, repeat);
             if (to < 0)
             {
                 if (auto) return false;

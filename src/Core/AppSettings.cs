@@ -78,6 +78,11 @@ namespace vView.Core
         /// <summary>Pictures on the seek bar for video files: read in the background while one plays (SeekStrip). The time shows either way.</summary>
         public bool SeekPreviews { get; set; } = true;
 
+        /// <summary>The small video window that stays on top (Ctrl+M): how wide it was left, and where (null = the screen's bottom right).</summary>
+        public double MiniWidth { get; set; } = 480;
+        public double? MiniLeft { get; set; }
+        public double? MiniTop { get; set; }
+
         // ---- music (the bar's buttons under a song) ----
         /// <summary>"Off", "All" (the playlist over again) or "One" (this song over again).</summary>
         public string MusicRepeat { get; set; } = "Off";
@@ -166,12 +171,14 @@ namespace vView.Core
             return fresh;
         }
 
-        void Normalize()
+        /// <summary>Anything missing or not one of the choices (an older version's file, one edited by hand) set to what vView expects.</summary>
+        public void Normalize()
         {
             if (LastFolder == null) LastFolder = "";
             if (SmallPictures != "Fill") SmallPictures = "Actual";
             if (Wheel != "Browse") Wheel = "Zoom";
             if (Volume < 0 || Volume > 100) Volume = 80;
+            if (!(MiniWidth >= 240 && MiniWidth <= 2000)) MiniWidth = 480;
             if (SlideSeconds != 3 && SlideSeconds != 10 && SlideSeconds != 20) SlideSeconds = 5;
             if (RecentStreams == null) RecentStreams = new List<string>();
             if (UpdateSkip == null) UpdateSkip = "";

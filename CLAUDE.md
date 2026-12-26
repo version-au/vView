@@ -180,6 +180,24 @@ from it (namespace `vView`) - when one of those changes there, copy the change h
   `getItem(...).Trickplay[mediaSourceId][width]` and sends `trickplay` (sheets' base URL, source, token, sizes); `Trickplay` only
   takes a base on the page's own server and sends the token as `Authorization: MediaBrowser Token="…"` - never in a URL or the log.
   Options: Video > SeekPreviews (files), Jellyfin > JellyfinTrickplay. Hooks `seekhover <f>` / `seekleave`; dump `seekpreview:`.
+- **Video tools (0.1.36, `MainWindow.VideoTools.cs`, `Core/Chapters.cs`, `Core/VideoShape.cs`)**: timing = SetSpuDelay / SetAudioDelay
+  (µs), kept in `_subDelayMs` / `_audioDelayMs` - VLC forgets them with each media, so `VideoStarted` (from the Playing event) sets them
+  again after a stream is reopened. Chapters = `FullChapterDescriptions(-1)` read on the Vlc worker with the size, once the length is
+  known (`ReadVideoFacts`); marks in `SeekMarks`, the name in the seek card. Shape = `AspectRatio` / `CropGeometry` (Fill = crop to the
+  video area's W:H, Stretch = aspect of it, both set again on resize) - **VLC keeps these from one media to the next**, so
+  `ResetVideoTools` (PlayMedia) clears them. Keys: G / H, Shift+G / H, Shift+N / P, A, Ctrl+M.
+- **The small window (Ctrl+M, `SetMini`)** is this same window (the video is VLC's child window - it can't move to another window while
+  playing): top bar collapsed (a 6 px strip stays, so the top edge resizes), Topmost, most of the bar's buttons hidden (`UpdateMiniBar`).
+  The video's click layer drags it: `MiniPress` calls DragMove and treats "didn't move" as the click. Left when a picture / song /
+  empty state / Jellyfin's page shows, on full screen and when maximised; closing while small saves the full window's place (`_miniBack`).
+- **Picture tools (0.1.36, `MainWindow.PictureTools.cs`, `Core/PictureSave.cs`)**: Ctrl+C = one DataObject with the file drop, the
+  bitmap (see-through parts on white) and a "PNG" stream. Save turned: a JPEG only gets its EXIF orientation changed in place
+  (InPlaceBitmapMetadataWriter), or - with no EXIF block at all - a 36-byte APP1 holding only the orientation put in after the JFIF
+  header; **WPF's JpegBitmapEncoder.Rotation is not lossless** (tested: it decodes and encodes again), it's only the fallback for a
+  JPEG whose EXIF has no room. PNG / BMP / TIFF are written again. **Freezing a TransformedBitmap over a picture decoded on another
+  thread throws** (it asks the source's decoder) - `PictureSave.Turned` copies it into a CachedBitmap first. Wallpaper =
+  SPI_SETDESKWALLPAPER (never with VVIEW_TEST_HOOKS set); print = WPF's PrintDialog + PrintVisual. Hooks: mini / minipress n / shape /
+  shapenext / subdelay ms / audiodelay ms / chapter next|prev / copy / clip file / saveturned; dump `tools:`.
 - Animated GIF / WebP (0.1.16): GIF frames put together by hand (`/imgdesc` rect, `/grctlext` Delay / Disposal); WIC's WebP decoder
   gives whole frames but no times - those come from the file's ANMF chunks. Other multi-frame files (TIFF pages, icons) stay still.
 - Pictures: Windows' own decoders only (V's call - no ImageMagick). HEIC / AVIF / camera RAW need the Microsoft Store extensions; the empty
@@ -188,4 +206,9 @@ from it (namespace `vView`) - when one of those changes there, copy the change h
 
 ## Tests
 
-- `dotnet test tests\vView.Tests` (xunit) - the parts with no window: `VlcLog` (which of VLC's messages go in vview.log). Add tests there for new window-less code.
+- `dotnet test tests\vView.Tests` (xunit) - the parts with no window: `VlcLog`, the seek bar's pictures / trickplay, and (0.1.36)
+  chapters, picture shapes, song order (`MusicOrder` - MusicStep's choices), `Media` (types, folder order, playlists, drops),
+  `AppSettings.Normalize`, `Format`, `PictureSave`. Add tests there for new window-less code.
+- A test copy for the window: build Release, copy `bin\Release\net10.0-windows10.0.19041.0\win-x64` to a local scratch folder (no zone
+  prompt there), start it with the VVIEW_* variables and Muted settings, drive it with WM_COPYDATA; test files from ffmpeg
+  (`-f lavfi testsrc`, chapters from an ffmetadata file - where ffmpeg is on this machine: `CLAUDE.local.md`).
