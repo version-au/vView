@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.36
+## 0.1.36 · release
 
 - Videos: subtitles or sound out of step can be moved earlier or later, 0.1 s at a time - G / H for subtitles, Shift+G / Shift+H for the sound, or at the bottom of the Subtitles and Audio track menus.
 - Videos with chapters: a mark on the seek bar where each one starts, the chapter's name in the seek bar's card, Shift+N / Shift+P for the next / previous chapter, and a Chapters list in the right-click menu.
